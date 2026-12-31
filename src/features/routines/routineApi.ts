@@ -18,13 +18,13 @@ import { NotAMemberError, requireActiveMember } from "@/features/api/membership"
 import { buildServerDeps } from "@/server/serverDeps";
 
 const circleInput = z.object({ circleId: z.string().min(1) });
-const createInput = circleInput.extend({
+export const createInput = circleInput.extend({
   type: RoutineTypeSchema,
   title: z.string().min(1),
   description: z.string().nullable(),
   timezone: z.string().min(1),
   localTime: z.string().min(1),
-  daysOfWeek: z.array(z.number().int().min(0).max(6)),
+  daysOfWeek: z.array(z.number().int().min(0).max(6)).max(7),
   startDate: z.string().min(1),
   endDate: z.string().nullable(),
   gracePeriodMinutes: z.number().int().min(0),
