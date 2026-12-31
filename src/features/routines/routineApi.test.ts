@@ -4,7 +4,7 @@ import { buildUserProfile } from "../../../test/builders/entities";
 import { startFor } from "@/features/circle/circleApi";
 import { acceptFor } from "@/features/invitations/invitationApi";
 import { NotAMemberError } from "@/features/api/membership";
-import { acknowledgeFor, createFor, listFor, raiseHelpFor } from "./routineApi";
+import { acknowledgeFor, createFor, createInput, listFor, raiseHelpFor } from "./routineApi";
 
 const routine = {
   type: "medication" as const,
@@ -68,5 +68,24 @@ describe("routine API", () => {
     const { alertId } = await raiseHelpFor(deps, "margaret", {});
     const alert = await deps.alertRepository.findById(alertId);
     expect(alert?.careCircleId).toBe(circleId);
+  });
+});
+
+// Length is checked first, so a list that is too long is refused without being read.
+describe("creating a routine", () => {
+  it("accepts all seven days", () => {
+    expect(createInput.safeParse({ circleId: "c", ...routine }).success).toBe(true);
+  });
+
+  it("refuses more than seven days without reading them", () => {
+    let read = 0;
+    const daysOfWeek = new Proxy(Array(8).fill(null), {
+      get(target, key, receiver) {
+        if (key === "0") read += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    expect(createInput.safeParse({ circleId: "c", ...routine, daysOfWeek }).success).toBe(false);
+    expect(read).toBe(0);
   });
 });
